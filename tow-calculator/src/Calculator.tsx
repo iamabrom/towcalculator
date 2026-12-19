@@ -376,6 +376,10 @@ const Calculator = () => {
           onChange={(e) => settruckCargo(e.target.value)}
         />
       </div>
+      <div className="HelpText">
+        Count everything that rides in or on the truck: the weight-distribution
+        hitch, toolbox, bed cover, and that cooler you swear is light.
+      </div>
       <div className="input-group">
         <span className="result-label">Total Payload (no hitch):</span>
         <span className="result-value">
