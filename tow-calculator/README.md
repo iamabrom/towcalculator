@@ -2,7 +2,7 @@
 
 React + TypeScript app built with [Vite](https://vite.dev). Deployed on Vercel.
 
-Requires Node.js 20.19 or newer.
+Requires Node.js 24 (matches the Vercel build).
 
 ## Scripts
 
