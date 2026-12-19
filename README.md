@@ -39,7 +39,7 @@ Using the Tow Calculator is very simple- it's a matter of you entering specifica
 2. Enter all data in the Tow Calculator, respectively per vehicle (i.e. truck & RV)
 3. Review data
 
-The most important numbers to focus on after entering all data are the “Truck Available Payload”, “RV Available Payload”, and the “GCVW Available”. You want to ensure none of these values are a negative number. Otherwise, something is over the limits and you will need to adjust accordingly
+The most important numbers to focus on after entering all data are the “Truck Available Payload”, “Hitch Weight Remaining”, “Remaining CCC”, and the “GCWR Available”. You want to ensure none of these values are a negative number. Otherwise, something is over the limits and you will need to adjust accordingly
 
 This is a great tool to also use when shopping for either a truck or trailer. For example, if you’re looking at an new awesome 5th wheel trailer and currently own a ½ truck, you may want to verify you can actually safely tow the 5th wheel. Otherwise, this tool can help identify for you that you may need a different tow vehicle or get something smaller to tow. 
 
@@ -49,18 +49,21 @@ In summary, make sure to do your homework and use the Tow Calculator!
 
 ## Terminology
 
+- CCC: (Cargo Carrying Capacity) is how much weight you can load into an RV: its GVWR minus its UVW. It is printed on the yellow weight sticker found on most RVs.
 - Curb Weight: Is the weight of a vehicle without passengers or cargo, but with standard equipment, fluids, and a full tank of fuel.
 - Fifth Wheel: A type of large travel trailer that is towed by a pickup truck using a specialized hitch in the bed of the truck, known for its spacious living accommodations and stability
 - GAWR: Gross Axle Weight Rating) is the maximum weight either axle can carry individually – and there will be a different rating for both the front and rear axles
 - GCWR: (Gross Combined Vehicle Weight Rating) is the maximum allowable combined weight of a towing vehicle and its attached trailer, including cargo and passengers
 - GVWR: (Gross Vehicle Weight Rating) is the maximum weight limit set by the manufacturer for a single vehicle, including its weight, passengers, fuel, and cargo.
+- Max Hitch Weight: The most tongue (or fifth wheel pin) weight the tow vehicle can carry. Use the lowest of the truck, receiver, and ball mount ratings.
 - Travel Trailer: A towable recreational vehicle (RV) that provides living quarters for travel and camping. Unlike motorhomes, travel trailers do not have their own motor and must be towed by another vehicle, such as a truck or SUV
+- UVW: (Unloaded Vehicle Weight) is the weight of an RV as it left the factory, often called its “dry weight”.
 
 The Curt website has a full exhaustive list of towing terms: https://www.curtmfg.com/glossary.
 
 # Disclaimer
 
-Please keep in mind using the Tow Calculator solely is not recommended. Things such as individual axle weight ratings are not considered as well as the max hitch weight rating of the tow vehicle (if pulling a travel trailer). These items need to also be considered if you plan to tow something safely. It’s also highly recommended that you use a CAT scale to fully understand the front & rear axle weight of your tow vehicle and the trailer weight.
+Please keep in mind using the Tow Calculator solely is not recommended. Things such as individual axle weight ratings are not considered. These items need to also be considered if you plan to tow something safely. It’s also highly recommended that you use a CAT scale to fully understand the front & rear axle weight of your tow vehicle and the trailer weight.
 
 
 

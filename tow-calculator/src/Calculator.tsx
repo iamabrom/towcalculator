@@ -4,88 +4,81 @@
  * Licensed under the MIT License (see LICENSE file for details).
  */
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { calculateTow, toPounds } from "./calc";
+
+// localStorage can throw (private browsing, blocked site data), so guard every access.
+const loadSaved = (key: string): string => {
+  try {
+    return localStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+};
+
+const save = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Saving is a convenience only; the calculator works without it.
+  }
+};
+
+// Escapes user-typed text before it is written into the printable report's HTML.
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+// Formats a raw text input with thousands separators, e.g. "12000" -> "12,000".
+const fmtInput = (value: string): string => toPounds(value).toLocaleString();
 
 const Calculator = () => {
   // ============================ User Inputs ============================
-  const [rvDryWeight, setrvDryWeight] = useState<string>(localStorage.getItem("rvDryWeight") || "");
-  const [rvGVWR, setrvGVWR] = useState<string>(localStorage.getItem("rvGVWR") || "");
-  const [rvHitchWeight, setrvHitchWeight] = useState<string>(localStorage.getItem("rvHitchWeight") || "");
-  const [truckGVWR, settruckGVWR] = useState<string>(localStorage.getItem("truckGVWR") || "");
-  const [truckGCWR, settruckGCWR] = useState<string>(localStorage.getItem("truckGCWR") || "");
-  const [truckPayloadCapacity, settruckPayloadCapacity] = useState<string>(localStorage.getItem("truckPayloadCapacity") || "");
-  const [truckPassengers, settruckPassengers] = useState<string>(localStorage.getItem("truckPassengers") || "");
-  const [truckCargo, settruckCargo] = useState<string>(localStorage.getItem("truckCargo") || "");
-  const [rvPayloadWater, setrvPayloadWater] = useState<string>(localStorage.getItem("rvPayloadWater") || "");
-  const [rvPayloadPropane, setrvPayloadPropane] = useState<string>(localStorage.getItem("rvPayloadPropane") || "");
-  const [rvPayloadBatteries, setrvPayloadBatteries] = useState<string>(localStorage.getItem("rvPayloadBatteries") || "");
-  const [rvPayloadCampingGear, setrvPayloadCampingGear] = useState<string>(localStorage.getItem("rvPayloadCampingGear") || "");
-  const [rvPayloadFoodClothesMisc, setrvPayloadFoodClothesMisc] = useState<string>(localStorage.getItem("rvPayloadFoodClothesMisc") || "");
-
-  // ============================ Calculated Outputs ============================
-  const [truckCurbWeight, settruckCurbWeight] = useState<number>(0);
-  const [truckTowingCapacity, settruckTowingCapacity] = useState<number>(0);
-  const [truckTotalPayload, settruckTotalPayload] = useState<number>(0);
-  const [truckTotalPayloadHitched, settruckTotalPayloadHitched] = useState<number>(0);
-  const [truckPayloadLeftover, settruckPayloadLeftover] = useState<number>(0);
-  const [rvGrossWeightEstimate, setrvGrossWeightEstimate] = useState<number>(0);
-  const [rvAvailablePayload, setrvAvailablePayload] = useState<number>(0);
-  const [GCVWHitched, setGCVWHitched] = useState<number>(0);
-  const [GCVWAvailable, setGCVWAvailable] = useState<number>(0);
+  const [rvDryWeight, setrvDryWeight] = useState<string>(() => loadSaved("rvDryWeight"));
+  const [rvGVWR, setrvGVWR] = useState<string>(() => loadSaved("rvGVWR"));
+  const [rvHitchWeight, setrvHitchWeight] = useState<string>(() => loadSaved("rvHitchWeight"));
+  const [truckGVWR, settruckGVWR] = useState<string>(() => loadSaved("truckGVWR"));
+  const [truckGCWR, settruckGCWR] = useState<string>(() => loadSaved("truckGCWR"));
+  const [truckPayloadCapacity, settruckPayloadCapacity] = useState<string>(() => loadSaved("truckPayloadCapacity"));
+  const [truckMaxHitchWeight, settruckMaxHitchWeight] = useState<string>(() => loadSaved("truckMaxHitchWeight"));
+  const [truckPassengers, settruckPassengers] = useState<string>(() => loadSaved("truckPassengers"));
+  const [truckCargo, settruckCargo] = useState<string>(() => loadSaved("truckCargo"));
+  const [rvPayloadWater, setrvPayloadWater] = useState<string>(() => loadSaved("rvPayloadWater"));
+  const [rvPayloadPropane, setrvPayloadPropane] = useState<string>(() => loadSaved("rvPayloadPropane"));
+  const [rvPayloadBatteries, setrvPayloadBatteries] = useState<string>(() => loadSaved("rvPayloadBatteries"));
+  const [rvPayloadCampingGear, setrvPayloadCampingGear] = useState<string>(() => loadSaved("rvPayloadCampingGear"));
+  const [rvPayloadFoodClothesMisc, setrvPayloadFoodClothesMisc] = useState<string>(() => loadSaved("rvPayloadFoodClothesMisc"));
 
   // ============================ Print Dialog ============================
   const [showPrintDialog, setShowPrintDialog] = useState(false);
   const [truckName, setTruckName] = useState("");
   const [trailerName, setTrailerName] = useState("");
 
+  // ============================ Persist Inputs ============================
   useEffect(() => {
-    localStorage.setItem("rvDryWeight", rvDryWeight);
-    localStorage.setItem("rvGVWR", rvGVWR);
-    localStorage.setItem("rvHitchWeight", rvHitchWeight);
-    localStorage.setItem("truckGVWR", truckGVWR);
-    localStorage.setItem("truckGCWR", truckGCWR);
-    localStorage.setItem("truckPayloadCapacity", truckPayloadCapacity);
-    localStorage.setItem("truckPassengers", truckPassengers);
-    localStorage.setItem("truckCargo", truckCargo);
-    localStorage.setItem("rvPayloadWater", rvPayloadWater);
-    localStorage.setItem("rvPayloadPropane", rvPayloadPropane);
-    localStorage.setItem("rvPayloadBatteries", rvPayloadBatteries);
-    localStorage.setItem("rvPayloadCampingGear", rvPayloadCampingGear);
-    localStorage.setItem("rvPayloadFoodClothesMisc", rvPayloadFoodClothesMisc);
-
-    const CALrvHitchWeight = parseFloat(rvHitchWeight) || 0;
-    const CALtruckGVWR = parseFloat(truckGVWR) || 0;
-    const CALtruckGCWR = parseFloat(truckGCWR) || 0;
-    const CALtruckPayloadCapacity = parseFloat(truckPayloadCapacity) || 0;
-    const CALtruckPassengers = parseFloat(truckPassengers) || 0;
-    const CALtruckCargo = parseFloat(truckCargo) || 0;
-    const CALrvGVWR = parseFloat(rvGVWR) || 0;
-    const CALrvDryWeight = parseFloat(rvDryWeight) || 0;
-    const CALrvPayloadWater = parseFloat(rvPayloadWater) || 0;
-    const CALrvPayloadPropane = parseFloat(rvPayloadPropane) || 0;
-    const CALrvPayloadBatteries = parseFloat(rvPayloadBatteries) || 0;
-    const CALrvPayloadCampingGear = parseFloat(rvPayloadCampingGear) || 0;
-    const CALrvPayloadFoodClothesMisc = parseFloat(rvPayloadFoodClothesMisc) || 0;
-
-    const totalPayload = CALtruckPassengers + CALtruckCargo;
-    const payloadHitched = totalPayload + CALrvHitchWeight;
-    const rvGrossEstimate = CALrvDryWeight + CALrvPayloadWater + CALrvPayloadPropane + CALrvPayloadBatteries + CALrvPayloadCampingGear + CALrvPayloadFoodClothesMisc;
-    const truckCurb = CALtruckGVWR - CALtruckPayloadCapacity;
-    const gcwrHitched = truckCurb + totalPayload + rvGrossEstimate;
-
-    settruckCurbWeight(truckCurb);
-    settruckTowingCapacity(CALtruckGCWR - CALtruckGVWR);
-    settruckTotalPayload(totalPayload);
-    settruckTotalPayloadHitched(payloadHitched);
-    settruckPayloadLeftover(CALtruckPayloadCapacity - payloadHitched);
-    setrvGrossWeightEstimate(rvGrossEstimate);
-    setrvAvailablePayload(CALrvGVWR - rvGrossEstimate);
-    setGCVWHitched(gcwrHitched);
-    setGCVWAvailable(CALtruckGCWR - gcwrHitched);
+    save("rvDryWeight", rvDryWeight);
+    save("rvGVWR", rvGVWR);
+    save("rvHitchWeight", rvHitchWeight);
+    save("truckGVWR", truckGVWR);
+    save("truckGCWR", truckGCWR);
+    save("truckPayloadCapacity", truckPayloadCapacity);
+    save("truckMaxHitchWeight", truckMaxHitchWeight);
+    save("truckPassengers", truckPassengers);
+    save("truckCargo", truckCargo);
+    save("rvPayloadWater", rvPayloadWater);
+    save("rvPayloadPropane", rvPayloadPropane);
+    save("rvPayloadBatteries", rvPayloadBatteries);
+    save("rvPayloadCampingGear", rvPayloadCampingGear);
+    save("rvPayloadFoodClothesMisc", rvPayloadFoodClothesMisc);
   }, [
     truckGVWR,
     truckPayloadCapacity,
     truckGCWR,
+    truckMaxHitchWeight,
     truckPassengers,
     truckCargo,
     rvHitchWeight,
@@ -95,12 +88,64 @@ const Calculator = () => {
     rvPayloadPropane,
     rvPayloadBatteries,
     rvPayloadCampingGear,
-    rvPayloadFoodClothesMisc
+    rvPayloadFoodClothesMisc,
   ]);
+
+  // ============================ Calculated Outputs ============================
+  const {
+    truckCurbWeight,
+    truckTowingCapacity,
+    truckTotalPayload,
+    truckTotalPayloadHitched,
+    truckPayloadLeftover,
+    truckHitchWeightLeftover,
+    rvGrossWeightEstimate,
+    rvCargoCarryingCapacity,
+    rvAvailablePayload,
+    rvHitchWeightPercent,
+    gcwHitched: GCVWHitched,
+    gcwAvailable: GCVWAvailable,
+  } = useMemo(
+    () =>
+      calculateTow({
+        truckGVWR: toPounds(truckGVWR),
+        truckGCWR: toPounds(truckGCWR),
+        truckPayloadCapacity: toPounds(truckPayloadCapacity),
+        truckMaxHitchWeight: toPounds(truckMaxHitchWeight),
+        truckPassengers: toPounds(truckPassengers),
+        truckCargo: toPounds(truckCargo),
+        rvDryWeight: toPounds(rvDryWeight),
+        rvGVWR: toPounds(rvGVWR),
+        rvHitchWeight: toPounds(rvHitchWeight),
+        rvPayloadWater: toPounds(rvPayloadWater),
+        rvPayloadPropane: toPounds(rvPayloadPropane),
+        rvPayloadBatteries: toPounds(rvPayloadBatteries),
+        rvPayloadCampingGear: toPounds(rvPayloadCampingGear),
+        rvPayloadFoodClothesMisc: toPounds(rvPayloadFoodClothesMisc),
+      }),
+    [
+      truckGVWR,
+      truckPayloadCapacity,
+      truckGCWR,
+      truckMaxHitchWeight,
+      truckPassengers,
+      truckCargo,
+      rvHitchWeight,
+      rvDryWeight,
+      rvGVWR,
+      rvPayloadWater,
+      rvPayloadPropane,
+      rvPayloadBatteries,
+      rvPayloadCampingGear,
+      rvPayloadFoodClothesMisc,
+    ]
+  );
 
   const generatePrintableReport = () => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
+    // Cut the link back to this page so the report window can't navigate it.
+    printWindow.opener = null;
 
     const logoUrl = window.location.origin + "/logo512.png";
     const currentDate = new Date();
@@ -128,6 +173,18 @@ const Calculator = () => {
         td { width: 35%; }
         th, td { border: 1px solid #ccc; padding: 0.25rem; text-align: left; }
         .section { margin-top: 1.25rem; }
+
+        /* Keep the printed report on a single page. */
+        @page { size: auto; margin: 0.4in; }
+        @media print {
+          body { padding: 0; font-size: 12px; }
+          .header img { max-width: 90px; }
+          .header-text p { margin: 0.2rem 0; }
+          table { width: 100%; margin-top: 0.25rem; }
+          th, td { padding: 0.15rem 0.3rem; }
+          .section { margin-top: 0.75rem; break-inside: avoid; }
+          .footer { margin: 0.75rem 0 0; }
+        }
       </style>
     </head>
     <body>
@@ -135,8 +192,8 @@ const Calculator = () => {
         <img src="${logoUrl}" alt="Logo" />
         <div class="header-text">
           <h2>Tow Calculator</h2>
-          <h3>Truck: ${truckName}</h3>
-          <h3>Trailer: ${trailerName}</h3>
+          <h3>Truck: ${escapeHtml(truckName)}</h3>
+          <h3>Trailer: ${escapeHtml(trailerName)}</h3>
           <p>Date: ${formattedDate}</p>
         </div>
       </div>
@@ -144,44 +201,48 @@ const Calculator = () => {
       <div class="section">
         <h3>Truck Data</h3>
         <table>
-          <tr><th>GVWR</th><td>${truckGVWR} lbs</td></tr>
-          <tr><th>GCWR</th><td>${truckGCWR} lbs</td></tr>
-          <tr><th>Payload Capacity</th><td>${truckPayloadCapacity} lbs</td></tr>
-          <tr><th>Passengers</th><td>${truckPassengers} lbs</td></tr>
-          <tr><th>Cargo</th><td>${truckCargo} lbs</td></tr>
-          <tr><th>Curb Weight</th><td>${truckCurbWeight} lbs</td></tr>
-          <tr><th>Towing Capacity</th><td>${truckTowingCapacity} lbs</td></tr>
-          <tr><th>Total Payload (with Hitch)</th><td>${truckTotalPayloadHitched} lbs</td></tr>
-          <tr><th>Available Payload</th><td>${truckPayloadLeftover} lbs</td></tr>
+          <tr><th>GVWR</th><td>${fmtInput(truckGVWR)} lbs</td></tr>
+          <tr><th>GCWR</th><td>${fmtInput(truckGCWR)} lbs</td></tr>
+          <tr><th>Payload Capacity</th><td>${fmtInput(truckPayloadCapacity)} lbs</td></tr>
+          <tr><th>Max Hitch Weight</th><td>${fmtInput(truckMaxHitchWeight)} lbs</td></tr>
+          <tr><th>Passengers</th><td>${fmtInput(truckPassengers)} lbs</td></tr>
+          <tr><th>Cargo</th><td>${fmtInput(truckCargo)} lbs</td></tr>
+          <tr><th>Curb Weight</th><td>${truckCurbWeight.toLocaleString()} lbs</td></tr>
+          <tr><th>Towing Capacity</th><td>${truckTowingCapacity.toLocaleString()} lbs</td></tr>
+          <tr><th>Total Payload (with Hitch)</th><td>${truckTotalPayloadHitched.toLocaleString()} lbs</td></tr>
+          <tr><th>Available Payload</th><td>${truckPayloadLeftover.toLocaleString()} lbs</td></tr>
+          <tr><th>Hitch Weight Remaining</th><td>${truckHitchWeightLeftover.toLocaleString()} lbs</td></tr>
         </table>
       </div>
 
       <div class="section">
         <h3>RV / Trailer Data</h3>
         <table>
-          <tr><th>Dry Weight</th><td>${rvDryWeight} lbs</td></tr>
-          <tr><th>GVWR</th><td>${rvGVWR} lbs</td></tr>
-          <tr><th>Hitch Weight</th><td>${rvHitchWeight} lbs</td></tr>
-          <tr><th>Water</th><td>${rvPayloadWater} lbs</td></tr>
-          <tr><th>Propane</th><td>${rvPayloadPropane} lbs</td></tr>
-          <tr><th>Batteries</th><td>${rvPayloadBatteries} lbs</td></tr>
-          <tr><th>Camping Gear</th><td>${rvPayloadCampingGear} lbs</td></tr>
-          <tr><th>Food/Clothes/Misc</th><td>${rvPayloadFoodClothesMisc} lbs</td></tr>
-          <tr><th>Gross Weight Estimate</th><td>${rvGrossWeightEstimate} lbs</td></tr>
-          <tr><th>Available Payload</th><td>${rvAvailablePayload} lbs</td></tr>
+          <tr><th>Dry Weight (UVW)</th><td>${fmtInput(rvDryWeight)} lbs</td></tr>
+          <tr><th>GVWR</th><td>${fmtInput(rvGVWR)} lbs</td></tr>
+          <tr><th>Cargo Carrying Capacity (CCC)</th><td>${rvCargoCarryingCapacity.toLocaleString()} lbs</td></tr>
+          <tr><th>Hitch Weight</th><td>${fmtInput(rvHitchWeight)} lbs</td></tr>
+          <tr><th>Water</th><td>${fmtInput(rvPayloadWater)} lbs</td></tr>
+          <tr><th>Propane</th><td>${fmtInput(rvPayloadPropane)} lbs</td></tr>
+          <tr><th>Batteries</th><td>${fmtInput(rvPayloadBatteries)} lbs</td></tr>
+          <tr><th>Camping Gear</th><td>${fmtInput(rvPayloadCampingGear)} lbs</td></tr>
+          <tr><th>Food/Clothes/Misc</th><td>${fmtInput(rvPayloadFoodClothesMisc)} lbs</td></tr>
+          <tr><th>Gross Weight Estimate</th><td>${rvGrossWeightEstimate.toLocaleString()} lbs</td></tr>
+          <tr><th>Remaining CCC</th><td>${rvAvailablePayload.toLocaleString()} lbs</td></tr>
+          <tr><th>Hitch Weight %</th><td>${rvHitchWeightPercent.toFixed(1)}%</td></tr>
         </table>
       </div>
 
       <div class="section">
         <h3>GCWR Summary</h3>
         <table>
-          <tr><th>GCWR Hitched</th><td>${GCVWHitched} lbs</td></tr>
-          <tr><th>GCWR Available</th><td>${GCVWAvailable} lbs</td></tr>
+          <tr><th>GCWR Hitched</th><td>${GCVWHitched.toLocaleString()} lbs</td></tr>
+          <tr><th>GCWR Available</th><td>${GCVWAvailable.toLocaleString()} lbs</td></tr>
         </table>
       </div>
 
       <script>window.onload = () => window.print();</script>
-      <p style="font-style: italic;">© ${copyrightYear} https://towcalculator.app</p>
+      <p class="footer" style="font-style: italic;">© ${copyrightYear} https://towcalculator.app</p>
     </body>
   </html>
 `;
@@ -194,7 +255,7 @@ const Calculator = () => {
     <div>
       <div>
       <div>
-        <img src="/logo512.png"></img>
+        <img src="/logo512.png" alt="Tow Calculator logo" />
         <h2>Towing Calculator</h2>
         <hr></hr>
         {/* ============================ Truck Specs ============================ */}
@@ -232,6 +293,19 @@ const Calculator = () => {
           />
         </div>
         <div className="input-group">
+          <label>Max Hitch Weight:</label>
+          <input
+            type="number"
+            value={truckMaxHitchWeight}
+            onChange={(e) => settruckMaxHitchWeight(e.target.value)}
+          />
+        </div>
+        <div className="HelpText">
+          Max tongue/pin weight. Use the lowest of the truck, receiver, and
+          ball mount ratings, and the weight-distribution rating if you use a
+          WD hitch.
+        </div>
+        <div className="input-group">
           <span className="result-label">Curb Weight:</span>
           <span className="result-value">
             {truckCurbWeight.toLocaleString()}
@@ -249,12 +323,16 @@ const Calculator = () => {
       {/* ============================ RV Specs ============================ */}
       <h3>RV Specs</h3>
       <div className="input-group">
-        <label>Dry Weight:</label>
+        <label>Dry Weight (UVW):</label>
         <input
           type="number"
           value={rvDryWeight}
           onChange={(e) => setrvDryWeight(e.target.value)}
         />
+      </div>
+      <div className="HelpText">
+        <strong>U</strong>nloaded <strong>V</strong>ehicle <strong>W</strong>
+        eight from the RV's yellow sticker
       </div>
       <div className="input-group">
         <label>GVWR:</label>
@@ -277,7 +355,8 @@ const Calculator = () => {
         />
       </div>
       <div className="HelpText">
-        Typically 10-15% of total loaded trailer weight
+        Typically 10-15% of loaded weight for travel trailers, 15-25% for
+        fifth wheels. Check it below under "Hitch Weight %".
       </div>
       {/* ============================ Truck GVWR & Payload ============================ */}
       <h3>Truck GVWR & Payload</h3>
@@ -306,9 +385,19 @@ const Calculator = () => {
       <div className="HelpText">Passengers + Cargo</div>
       <div className="input-group">
         <span className="result-label">RV Hitch Weight:</span>
-        <span className="result-value">{rvHitchWeight.toLocaleString()}</span>
+        <span className="result-value">{fmtInput(rvHitchWeight)}</span>
       </div>
       <div className="HelpText">Entered above in RV specs</div>
+      <div className="input-group">
+        <span className="result-label">Hitch Weight Remaining:</span>
+        <span className="result-value">
+          {truckHitchWeightLeftover.toLocaleString()}
+        </span>
+      </div>
+      <div className="HelpText">
+        Max hitch weight - RV hitch weight. Negative number here means the
+        hitch is overloaded.
+      </div>
       <div className="input-group">
         <span className="result-label">Total payload (w/ hitch):</span>
         <span className="result-value">
@@ -326,11 +415,11 @@ const Calculator = () => {
         Remaining available payload in truck. Negative number here means truck
         is overloaded.
       </div>
-      {/* ============================ RV GVWR & Payload ============================ */}
-      <h3>RV GVWR & Payload</h3>
+      {/* ============================ RV GVWR & Cargo Carrying Capacity ============================ */}
+      <h3>RV GVWR & Cargo Carrying Capacity</h3>
       <div className="input-group">
-        <span className="result-label">Dry Weight:</span>
-        <span className="result-value">{rvDryWeight.toLocaleString()}</span>
+        <span className="result-label">Dry Weight (UVW):</span>
+        <span className="result-value">{fmtInput(rvDryWeight)}</span>
       </div>
       <div className="HelpText">Entered above in RV specs</div>
       <div className="input-group">
@@ -341,7 +430,7 @@ const Calculator = () => {
           onChange={(e) => setrvPayloadWater(e.target.value)}
         />
       </div>
-      <div className="HelpText">1 gallon of water = 8.35 lbs.</div>
+      <div className="HelpText">1 gallon of water ≈ 8.34 lbs.</div>
       <div className="input-group">
         <label>Propane:</label>
         <input
@@ -388,18 +477,38 @@ const Calculator = () => {
       </div>
       <div className="HelpText">Dry weight + all cargo</div>
       <div className="input-group">
+        <span className="result-label">Hitch Weight %:</span>
+        <span className="result-value">
+          {rvHitchWeightPercent.toFixed(1)}%
+        </span>
+      </div>
+      <div className="HelpText">
+        Hitch weight ÷ gross weight estimate. Below ~10% on a travel trailer
+        risks trailer sway.
+      </div>
+      <div className="input-group">
         <span className="result-label">RV GVWR:</span>
-        <span className="result-value">{rvGVWR.toLocaleString()}</span>
+        <span className="result-value">{fmtInput(rvGVWR)}</span>
       </div>
       <div className="HelpText">Entered above in RV specs</div>
       <div className="input-group">
-        <span className="result-label">RV Available Payload:</span>
+        <span className="result-label">Cargo Carrying Capacity (CCC):</span>
+        <span className="result-value">
+          {rvCargoCarryingCapacity.toLocaleString()}
+        </span>
+      </div>
+      <div className="HelpText">
+        RV GVWR - Dry weight (UVW). Should match the CCC on the RV's yellow
+        sticker.
+      </div>
+      <div className="input-group">
+        <span className="result-label">Remaining CCC:</span>
         <span className="result-value">
           {rvAvailablePayload.toLocaleString()}
         </span>
       </div>
       <div className="HelpText">
-        Remaining available payload in RV. Negative number here means RV is
+        CCC - everything you've loaded. Negative number here means RV is
         overloaded.
       </div>
       {/* ============================ GCWR and Tow Capacity ============================ */}
@@ -425,7 +534,7 @@ const Calculator = () => {
       {showPrintDialog && (
         <div className="print-dialog">
           <div className="print-dialog-content">
-            <h4>Provide Truck and Trailer Name</h4>
+            <h3>Provide Truck and Trailer Name</h3>
             <label>Truck Name: </label>
             <input type="text" value={truckName} onChange={(e) => setTruckName(e.target.value)} />
             <br></br>
@@ -444,7 +553,7 @@ const Calculator = () => {
         <p>
           The towing calculator is an open source project created by Abrom
           Douglas III. Support this app and others{" "}
-          <a href="https://ko-fi.com/abrom" target="_blank">
+          <a href="https://ko-fi.com/abrom" target="_blank" rel="noreferrer">
             here
           </a>
           .
@@ -453,7 +562,7 @@ const Calculator = () => {
           To learn more visit the{" "}
           <a
             href="https://github.com/iamabrom/towcalculator#readme"
-            target="_blank"
+            target="_blank" rel="noreferrer"
           >
             GitHub repo
           </a>
@@ -463,26 +572,26 @@ const Calculator = () => {
           a{" "}
           <a
             href="https://github.com/iamabrom/towcalculator/issues/new"
-            target="_blank"
+            target="_blank" rel="noreferrer"
           >
             issue
           </a>{" "}
           or start/participate in a{" "}
           <a
             href="https://github.com/iamabrom/towcalculator/discussions"
-            target="_blank"
+            target="_blank" rel="noreferrer"
           >
             discussion
           </a>
         </p>
         <hr></hr>
         <p className="copyrightcenter">
-          ©2025{" Abrom Douglas III"}
+          ©{new Date().getFullYear()}{" Abrom Douglas III"}
           <br></br>
-          <a href="https://weekendrvers.com" target="_blank">
+          <a href="https://weekendrvers.com" target="_blank" rel="noreferrer">
             weekendrvers.com
           </a>{" "}
-          <a href="https://abrom.dev" target="_blank">
+          <a href="https://abrom.dev" target="_blank" rel="noreferrer">
             abrom.dev
           </a>
         </p>

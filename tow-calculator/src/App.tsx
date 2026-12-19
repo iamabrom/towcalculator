@@ -4,7 +4,6 @@
  * Licensed under the MIT License (see LICENSE file for details).
  */
 
-import React from "react";
 import "./App.css";
 import Calculator from "./Calculator";
 
