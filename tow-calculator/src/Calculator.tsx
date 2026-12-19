@@ -1,7 +1,7 @@
 /*
  * Tow Calculator | towcalculator.app
- * Copyright (c) 2025 Abrom Douglas III
- * Licensed under the MIT License (see LICENSE file for details).
+ * Copyright (c) 2023-2026 Abrom Douglas III. All rights reserved.
+ * Use requires a commercial license (see LICENSE).
  */
 
 import { useState, useEffect, useMemo } from "react";
@@ -551,8 +551,8 @@ const Calculator = () => {
       <div className="footer">
         <hr></hr>
         <p>
-          The towing calculator is an open source project created by Abrom
-          Douglas III. Support this app and others{" "}
+          The towing calculator was created by Abrom Douglas III. Support
+          this app and others{" "}
           <a href="https://ko-fi.com/abrom" target="_blank" rel="noreferrer">
             here
           </a>

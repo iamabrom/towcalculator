@@ -1,29 +1,55 @@
-MIT License
+Tow Calculator Source-Available License
 
-Copyright (c) 2025 Abrom Douglas III
+Copyright (c) 2023-2026 Abrom Douglas III. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Viewing only
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The source code in this repository (the "Software") is made publicly
+available for viewing and reference only. Making it visible does not grant
+any license to it.
+
+2. No other rights granted
+
+Except as stated in Section 1, no rights are granted. You may not copy,
+modify, merge, publish, distribute, sublicense, sell, host, deploy, or
+otherwise use the Software or any portion of it, including as a website,
+hosted service, or online tool, without a separate written commercial
+license from the copyright holder.
+
+3. Commercial licensing
+
+To purchase a license to host or use the Software, contact the copyright
+holder via https://abrom.dev.
+
+4. Trademarks
+
+This license does not grant any rights to the "Tow Calculator" name, the
+towcalculator.app domain, or any logos or artwork included with the Software.
+
+5. Contributions
+
+By submitting a contribution to this repository (for example, a pull
+request), you grant the copyright holder a perpetual, worldwide,
+irrevocable, royalty-free right to use, modify, sublicense, and relicense
+your contribution as part of the Software under any terms.
+
+6. Previous versions
+
+Versions of the Software published before this license took effect were
+released under the MIT License, and those earlier versions remain available
+under its terms. This license applies to all later versions.
+
+7. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. THE SOFTWARE PROVIDES
+ESTIMATES ONLY AND IS NOT A SUBSTITUTE FOR MANUFACTURER RATINGS, CERTIFIED
+SCALE WEIGHTS, OR PROFESSIONAL ADVICE.
 
----
+8. Limitation of liability
 
-Attribution:
-
-Please include this attribution in your project if you use or redistribute this software.
-
-"This software includes code derived from https://towcalculator.app"
+IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

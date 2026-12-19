@@ -11,13 +11,13 @@ This web application can be used in the following ways:
 4. Help you visualize what, if any, payload can be re-distributed between the tow vehicle and/or trailer to create a safer towing experience.
 
 ## Who
-This application was created by Abrom Douglas and it can be used by anyone free of charge.
+This application was created by Abrom Douglas. The website at https://towcalculator.app is free for anyone to use. The source code is not free to reuse: see [License](#license).
 
 ## What
 A simple, yet effective, calculator to help visualize towing capabilities.
 
 ## When
-Created and open sourced originally in November 2023.
+Created in November 2023. Originally open sourced under the MIT License; source-available since December 2026.
 
 ## Why
 I love math and numbers and I happen to tow a ~30 foot travel trailer. I wanted to create a tool that I could easily and quickly reference to understand my own towing limits and capabilities. This is a serverless web application that is currently hosting using Vercel. Therefore the cost of ownership is little to none. Hopefully this calculator helps anyone needing to tow something.
@@ -29,7 +29,7 @@ Using the application is extremely easy- just enter your data about your tow veh
 
 This is a personal web application created by Abrom Douglas to help you understand if you're theoretically towing your RV safely. Not too long ago my wife and I sold our Class C motorhome and purchased a travel trailer. I have towed a trailer maybe 3 times in my life, but nothing even close to a ~30' travel trailer. It's certainly a lot to understand about towing safely and ensuring you're not overloading your tow vehicle or the trailer.
 
-I also have been learning React and Typescript over the years and this was a perfect opportunity to create a simple web app using React and Typescript and happens to be extremely useful. I figured to open source the web app, in case there’s a community of developers in a similar situation as I and who wants to contribute to the application or even take what I started and create something even better on their own. Otherwise, feel free to open an issue if there’s a bug or for a new feature. 
+I also have been learning React and Typescript over the years and this was a perfect opportunity to create a simple web app using React and Typescript and happens to be extremely useful. Feel free to open an issue if there’s a bug or for a new feature. 
 
 # How to use the Tow Calculator
 
@@ -65,5 +65,10 @@ The Curt website has a full exhaustive list of towing terms: https://www.curtmfg
 
 Please keep in mind using the Tow Calculator solely is not recommended. Things such as individual axle weight ratings are not considered. These items need to also be considered if you plan to tow something safely. It’s also highly recommended that you use a CAT scale to fully understand the front & rear axle weight of your tow vehicle and the trailer weight.
 
+# License
 
+Copyright (c) 2023-2026 Abrom Douglas III. All rights reserved.
 
+The source code is published here for **viewing and reference only**. Copying, modifying, hosting, deploying, or otherwise using this code, in whole or in part, requires a paid commercial license. To ask about a license, get in touch via https://abrom.dev.
+
+Versions published before December 2026 were released under the MIT License and remain available under those terms. See [LICENSE](LICENSE) for the full text.

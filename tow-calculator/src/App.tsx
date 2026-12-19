@@ -1,7 +1,7 @@
 /**
  * Tow Calculator | towcalculator.app
- * Copyright (c) 2025 Abrom Douglas III
- * Licensed under the MIT License (see LICENSE file for details).
+ * Copyright (c) 2023-2026 Abrom Douglas III. All rights reserved.
+ * Use requires a commercial license (see LICENSE).
  */
 
 import "./App.css";
